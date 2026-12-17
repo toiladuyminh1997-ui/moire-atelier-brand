@@ -589,3 +589,69 @@ h2.cap { font-size: 14.5px; color: #fff; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }
+
+/* ================================================================== v3
+   The guideline content sits on the ink ground in open editorial columns (no notebook),
+   the verse margins carry photo pairs, and scattered photo bands close chapters 02–04. */
+
+/* constellation: orbits and the four values only */
+.st-const { aspect-ratio: 16 / 9; }
+
+/* open layout */
+.binder, .run { display: none !important; }
+.spread { color: var(--fg); column-gap: clamp(40px, 6vw, 110px); row-gap: 64px; filter: none; }
+.book .spread + .spread, .chapter.book > .spread + .spread { border-top: 1px solid var(--line); padding-top: clamp(56px, 8vh, 96px); }
+.page, .page-l, .page-r { background: none !important; padding: 0 !important; border-radius: 0 !important; }
+.page h3 { color: #fff; }
+.page p, .donts li > p, .rules li, .keys span { color: var(--fg-2); }
+.page .small, .page figure figcaption, .page .hr-spec, .page .kks, .page .cps { color: var(--fg-2); }
+.page figure figcaption strong, .page .hr-sample, .page .f-set-live, .page .tt-1, .page .tt-3, .dl-table tbody th, .tt-in { color: #fff; }
+.page .tt-2 { color: var(--mint); }
+.page a:not(.btn):not([download]) { color: var(--mint); text-decoration-color: var(--slate); }
+.font, .hier .hr, .rules li, .dl-table td, .dl-table tbody th, .dl-table tr { border-color: var(--line) !important; }
+.keys span, .dl-links a { border-color: var(--line); color: var(--fg-2); }
+.f-set .spec { fill: #fff; }
+.btn { border-color: var(--line); color: #fff; }
+.btn:hover { background: var(--mint); border-color: var(--mint); color: var(--ink); }
+.btn-solid { background: var(--teal); border-color: var(--teal); }
+.tt-in { border-bottom-color: var(--line); }
+
+/* verse margins: two photos per side, small one toward the text, big one outward */
+.pc { grid-row: var(--row); display: flex; align-items: flex-start; gap: 12px; }
+.pc-l { grid-column: 1; justify-content: flex-end; }
+.pc-r { grid-column: 3; justify-content: flex-start; }
+.pc-r .pf:nth-child(2) { order: -1; }
+.pc .pf { flex: 0 0 auto; }
+.pc .pf:first-child { width: clamp(110px, 10.5vw, 168px); }
+.pc .pf:nth-child(2) { width: clamp(78px, 7.4vw, 118px); margin-top: clamp(36px, 5.5vw, 84px); }
+.pc .pf img { aspect-ratio: 3 / 4; }
+
+/* scattered photo band */
+.scatter { position: relative; max-width: 1320px; margin: clamp(100px, 14vh, 170px) auto 48px; }
+.sf, .sc-text { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); }
+.sf a { display: block; overflow: hidden; background: var(--petrol); }
+.sf img { width: 100%; height: auto; display: block; transition: transform .9s var(--ease-out); }
+.sf a:hover img { transform: scale(1.04); }
+.sf figcaption { margin-top: 6px; font-size: 11px; line-height: 1.35; color: var(--fg-2); }
+.sc-text { text-align: center; }
+.sc-cap { font: 500 12px/1.4 Genos, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--mint); margin-bottom: 12px; }
+.sc-text p + p { font: 300 clamp(20px, 1.9vw, 28px)/1.3 Genos, sans-serif; color: #fff; text-wrap: balance; }
+
+@media (max-width: 760px) {
+  .st-const .art { aspect-ratio: 4 / 3; }
+  .pc { gap: 8px; }
+  .pc-l { grid-column: 1; justify-self: stretch; }
+  .pc-r { grid-column: 2; justify-self: stretch; }
+  .pc .pf:first-child { width: 58%; }
+  .pc .pf:nth-child(2) { width: 38%; margin-top: 28px; }
+  .scatter { aspect-ratio: auto !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .sf, .sc-text { position: static; width: auto; }
+  .sc-text { grid-column: 1 / -1; margin-bottom: 6px; }
+}
+.scatter { width: 100%; justify-self: stretch; }
+.f-aa, .f-info h4, .hr-spec strong { color: #fff; }
+.f-aa .spec, .f-set .spec { fill: #fff; }
+.f-info h4 span { color: var(--mint); }
+.f-info p:last-child { color: var(--fg-2); }
+.collage { columns: 3; }
+@media (max-width: 760px) { .collage { columns: 2; } }
