@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moiré Atelier — Brand Guidelines</title>
-<meta name="claude:search" content="Moiré Atelier brand guidelines as a long-scroll web page: an intro of two interfering wave fields that resolves into the eye logo, then logo, colour, typography, imagery and application chapters set as ring-bound notebook spreads on a deep teal-ink ground with floating chrome 3D objects. Readers check logo rules, copy HEX codes, try the type tester and browse identity mockups. Similar to a Behance brand case study or a digital brand book.">
+<meta name="claude:search" content="Moiré Atelier brand guidelines as a long-scroll web page: an eye logo floating on rippling water that follows the pointer, then logo, colour, typography, imagery and application chapters set as ring-bound notebook spreads on a deep teal-ink ground with floating chrome 3D objects. Readers check logo rules, copy HEX codes, try the type tester and browse identity mockups. Similar to a Behance brand case study or a digital brand book.">
 <meta name="description" content="Hướng dẫn nhận diện thương hiệu Moiré Atelier: logo, màu sắc, chữ, ngôn ngữ hình ảnh và ứng dụng. Phiên bản 2.0, 12/2026.">
 <meta name="theme-color" content="#0c171b">
 <meta property="og:title" content="Moiré Atelier — Brand Guidelines">
@@ -16,16 +16,7 @@
 <link rel="preload" href="fonts/genos-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/montserrat-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/site.css">
-<script>
-  // decide before first paint whether the intro plays
-  (function () {
-    var d = document.documentElement, seen = false;
-    d.classList.add('js');
-    try { seen = sessionStorage.getItem('moire-intro') === '1'; } catch (e) {}
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce && !seen && !/[?&]nointro/.test(location.search) && !(location.hash && location.hash.length > 1)) d.classList.add('is-intro');
-  })();
-</script>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <canvas class="water" aria-hidden="true"></canvas>
@@ -174,7 +165,6 @@
 <main>
 <!-- ======================================================= HERO -->
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <canvas class="field" aria-hidden="true"></canvas>
   <h1 class="sr" id="hero-title">Moiré Atelier — Brand Guidelines</h1>
   <div class="mark">
     <svg class="eye-svg" viewBox="0 0 738.82 282.02" role="img" aria-label="Biểu tượng Mắt giao thoa của Moiré Atelier"><path class="star" d="M388.74 139.64L388.74 142.38L382.37 142.38C382.37 142.38 382.37 142.39 382.37 142.39L378.11 142.55L377.57 142.61L377.06 142.72L376.57 142.87C375.96 143.11 375.38 143.47 374.89 143.91L374.53 144.26L374.2 144.65L373.88 145.07L373.59 145.52L373.32 145.99C371.01 150.26 370.98 156.41 370.98 161.17L370.98 167.67L367.96 167.67L367.96 161.16C367.96 156.4 367.94 150.25 365.63 145.99L365.35 145.52L365.06 145.07L364.75 144.65L364.41 144.26L364.05 143.91C363.56 143.47 362.99 143.11 362.37 142.87L361.88 142.72L361.37 142.61L360.83 142.55L356.59 142.39C356.59 142.39 356.59 142.38 356.59 142.38L350.21 142.38L350.21 139.64L356.59 139.63L360.83 139.48L361.37 139.42L361.88 139.31L362.37 139.15C362.99 138.92 363.56 138.56 364.05 138.11L364.41 137.76L364.75 137.38L365.06 136.96L365.35 136.51L365.63 136.04C367.94 131.77 367.96 125.62 367.96 120.87L367.96 114.35L370.98 114.35L370.98 120.85C370.98 125.62 371 131.77 373.32 136.04L373.59 136.51L373.88 136.96L374.2 137.38L374.53 137.76L374.89 138.11C375.38 138.56 375.96 138.92 376.57 139.15L377.06 139.31L377.57 139.42L378.11 139.48L382.37 139.64L388.74 139.64"/><path class="a1" d="M298.25 177.56C316.95 191.46 363.31 198.26 363.31 198.26C297.17 193.17 262.32 160.58 256.45 153.93L243.39 141.01L256.45 128.09C262.32 121.45 297.17 88.86 363.31 83.76C363.31 83.76 316.95 90.56 298.25 104.47C279.55 118.37 268.27 140.16 338.58 141.01C268.27 141.86 279.55 163.65 298.25 177.56"/><path class="a2" d="M231.37 208.35C265.82 233.98 351.25 246.51 351.25 246.51C229.38 237.12 165.16 177.07 154.34 164.82L130.28 141.02L154.34 117.2C165.16 104.96 229.38 44.91 351.25 35.51C351.25 35.51 265.82 48.04 231.37 73.67C196.91 99.29 176.13 139.44 305.69 141.02C176.13 142.58 196.91 182.73 231.37 208.35"/><path class="a3" d="M129.46 231.02C175.51 265.27 289.7 282.02 289.7 282.02C126.81 269.47 40.97 189.21 26.51 172.84L3.98 150.54C-1.32 145.3 -1.33 136.74 3.97 131.49L26.51 109.18C40.97 92.83 126.81 12.57 289.7 0C289.7 0 175.51 16.75 129.46 51C83.41 85.26 55.63 138.91 228.79 141.02C55.63 143.11 83.41 196.77 129.46 231.02"/><path class="b1" d="M440.56 104.46C421.87 90.56 375.5 83.76 375.5 83.76C441.64 88.85 476.49 121.44 482.36 128.09L495.42 141.01L482.36 153.93C476.49 160.57 441.64 193.16 375.5 198.26C375.5 198.26 421.87 191.46 440.56 177.56C459.26 163.65 470.54 141.86 400.23 141.01C470.54 140.16 459.26 118.37 440.56 104.46"/><path class="b2" d="M507.45 73.67C472.99 48.04 387.56 35.51 387.56 35.51C509.43 44.9 573.66 104.95 584.47 117.2L608.54 141L584.47 164.83C573.66 177.06 509.43 237.11 387.56 246.51C387.56 246.51 472.99 233.98 507.45 208.35C541.9 182.73 562.69 142.58 433.13 141C562.69 139.44 541.9 99.3 507.45 73.67"/><path class="b3" d="M609.35 51C563.3 16.75 449.12 0 449.12 0C612.01 12.55 697.85 92.81 712.3 109.18L734.84 131.48C740.14 136.72 740.14 145.28 734.84 150.53L712.3 172.84C697.85 189.2 612.01 269.45 449.12 282.02C449.12 282.02 563.3 265.27 609.35 231.02C655.41 196.77 683.19 143.11 510.02 141C683.19 138.91 655.41 85.26 609.35 51"/></svg>
@@ -182,7 +172,6 @@
   </div>
   <p class="hero-meta hero-l">Brand Guidelines<br>Vol.02 · 12/2026</p>
   <p class="hero-meta hero-r">Visual · 2D · 3D · Motion</p>
-  <button class="skip" type="button">Bỏ qua intro</button>
 </section>
 <div class="strip strip-hero" aria-label="Một vài điểm chạm của thương hiệu"><figure class="fr" style="--ar:1.7757"><a href="img/m/a24pc.webp" data-lightbox="strip-hero" aria-label="Phóng to: Hệ nhận diện tổng thể"><img src="img/t/a24pc.webp" width="760" height="428" loading="lazy" decoding="async" alt="Hệ nhận diện tổng thể"></a><figcaption class="sr">Hệ nhận diện tổng thể</figcaption></figure><figure class="fr" style="--ar:1.7757"><a href="img/m/a86p.webp" data-lightbox="strip-hero" aria-label="Phóng to: Văn phòng"><img src="img/t/a86p.webp" width="760" height="428" loading="lazy" decoding="async" alt="Văn phòng"></a><figcaption class="sr">Văn phòng</figcaption></figure><figure class="fr" style="--ar:1.7757"><a href="img/m/a85p.webp" data-lightbox="strip-hero" aria-label="Phóng to: Sự kiện"><img src="img/t/a85p.webp" width="760" height="428" loading="lazy" decoding="async" alt="Sự kiện"></a><figcaption class="sr">Sự kiện</figcaption></figure><figure class="fr" style="--ar:1.7757"><a href="img/m/a20p.webp" data-lightbox="strip-hero" aria-label="Phóng to: Bao bì & quà tặng"><img src="img/t/a20p.webp" width="760" height="428" loading="lazy" decoding="async" alt="Bao bì & quà tặng"></a><figcaption class="sr">Bao bì & quà tặng</figcaption></figure></div>
 
@@ -630,7 +619,7 @@
     <p><a href="downloads/Moire-Atelier-Logo-Files.zip" download>Tải bộ logo .zip</a></p>
     <p><a href="#tai-logo">Bảng tải theo biến thể &amp; màu</a></p>
   </div>
-  <p class="close-meta">Brand Guidelines 2.0 · Vol.02 · 12/2026 <span aria-hidden="true">—</span> <button class="replay" type="button">Xem lại intro</button> <span aria-hidden="true">—</span> © 2026 Moiré Atelier</p>
+  <p class="close-meta">Brand Guidelines 2.0 · Vol.02 · 12/2026 <span aria-hidden="true">—</span> © 2026 Moiré Atelier</p>
 </footer>
 
 <dialog class="lb" aria-label="Xem ảnh">
@@ -642,7 +631,6 @@
 <p class="sr" aria-live="polite" id="live"></p>
 
 <script src="js/water.js" defer></script>
-<script src="js/intro.js" defer></script>
 <script src="js/site.js" defer></script>
 </body>
 </html>

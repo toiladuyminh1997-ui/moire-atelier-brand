@@ -1,7 +1,7 @@
 /* Moiré Atelier — water ground.
    The page sits on the studio's water photograph (ảnh nền sóng loang 3). A height
-   field runs on top of it: wherever the pointer travels it drops ripples, which
-   spread, cross and interfere, then die out. The photo is refracted through the
+   field runs on top of it: the page opens with one ripple spreading from the eye,
+   and the pointer starts a ripple now and then (one or two areas at a time). The photo is refracted through the
    surface with a little dispersion, so crests catch a cool silver-lavender light
    the way they do in ảnh sóng loang 1 and 2.
    No WebGL2 / float targets, or reduced motion: the rippled still (ảnh 1) is used. */
@@ -166,6 +166,11 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
     haveImg = 1;
     kick(1.2);
+    var eye = document.querySelector('.hero .eye-svg');
+    if (eye && (window.scrollY || 0) < vh * .5) {
+      var r = eye.getBoundingClientRect();
+      setTimeout(function () { pulse(r.left + r.width / 2, r.top + r.height / 2, 9, 2.4, 4); srcT = performance.now(); }, 450);
+    }
   };
   img.src = cv.getAttribute('data-src') || 'img/water.webp';
 
@@ -189,34 +194,33 @@
     if (timers.length > 64) timers.splice(0, timers.length - 64);
   }
 
-  // the pointer leaves separate sources behind it, not a continuous wake: their
-  // ring families cross and beat against each other — the moiré of ảnh 2
-  var lastX = null, lastY = null, srcX = 0, srcY = 0, srcT = 0;
-  var GAP = 46, MIN_MS = 90;
+  // only one or two spreading rings at a time: a new source needs the pointer to
+  // travel well away from the last one, and a pause since it
+  var lastX = null, lastY = null, srcX = -1e4, srcY = -1e4, srcT = -1e4;
+  var GAP = 280, MIN_MS = 1500;
   function onMove(e) {
     if (e.pointerType === 'touch' && !e.isPrimary) return;
     var x = e.clientX, y = e.clientY, now = performance.now();
-    if (lastX === null || Math.abs(x - lastX) + Math.abs(y - lastY) > 500) {
-      lastX = srcX = x; lastY = srcY = y; srcT = now;
-      return;
-    }
     lastX = x; lastY = y;
     var d = Math.sqrt((x - srcX) * (x - srcX) + (y - srcY) * (y - srcY));
     if (d < GAP || now - srcT < MIN_MS) return;
-    var speed = Math.min(1, d / ((now - srcT) * .9));
-    pulse(x, y, 7 + speed * 3, .9 + speed * .5, 2);
+    pulse(x, y, 8, 1.6, 3);
     srcX = x; srcY = y; srcT = now;
   }
   window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('pointerdown', function (e) { pulse(e.clientX, e.clientY, 8, 3.2, 4); }, { passive: true });
-  document.addEventListener('pointerleave', function () { lastX = null; }, { passive: true });
+  window.addEventListener('pointerdown', function (e) {
+    var now = performance.now();
+    if (now - srcT < 700) return;
+    pulse(e.clientX, e.clientY, 8, 2.6, 4);
+    srcX = e.clientX; srcY = e.clientY; srcT = now;
+  }, { passive: true });
 
   // touch screens have no hover: let a slow rain keep the surface alive
   var rainAt = 0;
   function rain(now) {
     if (finePointer || now < rainAt) return;
-    rainAt = now + 2600 + Math.random() * 2600;
-    drop(vw * (.12 + Math.random() * .76), vh * (.12 + Math.random() * .76), 14, 2);
+    rainAt = now + 7000 + Math.random() * 4000;
+    pulse(vw * (.15 + Math.random() * .7), vh * (.15 + Math.random() * .7), 8, 1.6, 3);
   }
 
   /* ------------------------------------------------------------ veil by scroll
