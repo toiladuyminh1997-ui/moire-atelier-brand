@@ -789,3 +789,5 @@ body.sub main .block { padding-top: 24px; }
 .exp-rules a { color: var(--mint); }
 .galx-2 { columns: 2 420px; }
 @media (max-width: 760px) { .exp-hero, .exp-rules { grid-template-columns: 1fr; } .exp-vars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.more-link { text-align: center; margin-top: 28px; font-size: 13px; color: var(--fg-2); }
+.more-link a { color: var(--mint); text-underline-offset: 3px; }
