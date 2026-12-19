@@ -751,8 +751,15 @@ body.sub main > .chapter > .cap-sub { display: none; }
   background: linear-gradient(90deg, rgba(19, 33, 39, .88), rgba(38, 66, 71, .7)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .contact h2 { margin-top: 14px; font: 600 clamp(28px, 3vw, 40px)/1.1 Genos, sans-serif; color: #fff; }
 .ct-l > p:last-child { margin-top: 14px; font-size: 13.5px; color: var(--fg-2); max-width: 44ch; }
-.ct-r div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.ct-r div:first-child { border-top: 1px solid var(--line); }
+.ct-r { display: grid; gap: 26px; }
+.ct-p h3 { font: 600 22px/1.2 Genos, sans-serif; color: #fff; letter-spacing: .02em; margin-bottom: 8px; }
+.ct-p dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.ct-p dl > div:first-child { border-top: 1px solid var(--line); }
+.ct-r dd a { color: #fff; text-decoration: none; overflow-wrap: anywhere; border-bottom: 1px solid transparent; transition: border-color .2s; }
+.ct-r dd a:hover, .ct-r dd a:focus-visible { border-bottom-color: var(--sea); }
+.ct-foot { font-size: 13px; line-height: 1.6; }
+.ct-foot strong { display: block; color: #fff; font-weight: 600; }
+.ct-foot a { color: var(--fg-2); overflow-wrap: anywhere; }
 .ct-r dt { font: 600 10.5px/1.8 Montserrat, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--sea); }
 .ct-r dd { font-size: 15px; color: #fff; }
 @media (max-width: 760px) { .contact { grid-template-columns: 1fr; margin-inline: var(--P); } }
@@ -791,3 +798,4 @@ body.sub main .block { padding-top: 24px; }
 @media (max-width: 760px) { .exp-hero, .exp-rules { grid-template-columns: 1fr; } .exp-vars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .more-link { text-align: center; margin-top: 28px; font-size: 13px; color: var(--fg-2); }
 .more-link a { color: var(--mint); text-underline-offset: 3px; }
+@media (max-width: 760px) { .ct-p dl > div { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; } .ct-r dd a { overflow-wrap: normal; } }
