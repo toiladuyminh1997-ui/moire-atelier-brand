@@ -1,8 +1,8 @@
 /* Moiré Atelier — intro: two wave fields of different frequency interfere,
-   tune into one frequency (resonance) and resolve into the eye; the hero
-   photograph then surfaces underneath. The canvas is screen-blended, so its
-   black ground shows whatever is behind it; afterwards the same field stays
-   on the photo as a faint, pointer-driven moiré. */
+   tune into one frequency (resonance) and resolve into the eye; the water
+   ground (water.js) then surfaces underneath as this field fades out, and the
+   pointer ripples the water from there on. Without the water ground the field
+   stays on as a faint, pointer-driven moiré. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -13,6 +13,7 @@
   var skipBtn = hero.querySelector('.skip');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(pointer: fine)').matches;
+  var waterGround = root.classList.contains('has-water');   // set by water.js, loaded first
 
   var T_EYE = 2.8, T_WORD = 3.45, T_PHOTO = 3.75, T_UI = 4.5, T_END = 5.9;
 
@@ -288,14 +289,14 @@
       ambient(U);
     }
     draw();
-    if (mode === 'intro' || (visible && !document.hidden && !reduce)) {
+    if (mode === 'intro' || (!waterGround && visible && !document.hidden && !reduce)) {
       raf = requestAnimationFrame(frame);
     } else {
       running = false;
     }
   }
   function start() {
-    if (running) return;
+    if (running || (mode !== 'intro' && waterGround)) return;
     running = true;
     last = performance.now();
     raf = requestAnimationFrame(frame);

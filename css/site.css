@@ -21,8 +21,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 24px); scrollbar-color: var(--slate) var(--bg); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.7 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 24px); scrollbar-color: var(--slate) var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: transparent; color: var(--fg); font: 400 15px/1.7 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
@@ -58,6 +58,19 @@ input { caret-color: var(--teal); }
   border: 1px solid rgba(172, 210, 202, .38); border-radius: 999px; padding: 8px 14px; transition: background-color .2s, border-color .2s; white-space: nowrap; }
 .bar-dl:hover { background: var(--mint); border-color: var(--mint); color: var(--ink); }
 .menu-btn { display: none; align-items: center; gap: 8px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; font-size: 13px; letter-spacing: .14em; cursor: pointer; }
+
+/* ------------------------------------------------------------------ water ground
+   the page sits on the studio's water photograph (ảnh nền sóng loang 3); water.js
+   runs a ripple field on it that follows the pointer (look of ảnh 1 and 2).
+   Without WebGL2 or with reduced motion the rippled still (ảnh 1) stands in. */
+.water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
+html.water-still { background: var(--bg) url(../img/water-still.webp) center / cover fixed; }
+html.water-still::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(12, 23, 27, .3), rgba(12, 23, 27, .62) 90vh); }
+html.water-still .water { display: none; }
+html.has-water .hero { background: transparent; }
+html.has-water .field { transition: opacity 1.6s var(--ease-out); }
+html.has-water.is-intro.p-photo .field, html.has-water:not(.is-intro) .field { opacity: 0; }
 
 /* ------------------------------------------------------------------ hero */
 .hero { position: relative; height: calc(100svh - var(--strip-h) - 6px); min-height: 480px; overflow: hidden; background: var(--bg); isolation: isolate; container-type: size; }
@@ -376,7 +389,7 @@ h2.cap { font-size: 14.5px; color: #fff; }
 .ratio-legend div { flex: var(--w) 0 0; padding-right: 8px; min-width: 0; }
 .ratio-legend dt { font-size: 11px; color: var(--slate); line-height: 1.35; }
 .ratio-legend dd { font: 400 21px/1.2 Genos, sans-serif; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.gradient-band { position: relative; margin: 24px 0 30px; height: 52px; border-radius: 3px; background: linear-gradient(90deg, #132127, #264247 22%, #3D6771 44%, #4D8F9E 62%, #7EB4AF 82%, #ACD2CA); }
+.gradient-band { position: relative; margin: 24px 0 30px; height: 52px; border-radius: 3px; background: linear-gradient(90deg, #132127, #264247 20%, #3D6771 40%, #4D8F9E 60%, #7EB4AF 80%, #ACD2CA); }
 .gradient-band span { position: absolute; left: 0; top: calc(100% + 8px); font: 500 11px Genos, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--slate); }
 
 /* type pages */
@@ -435,6 +448,30 @@ h2.cap { font-size: 14.5px; color: #fff; }
 .strip-reel .fr { flex: none; scroll-snap-align: start; }
 .strip-reel img { height: clamp(170px, 19vw, 250px); width: auto; }
 .strip-reel figcaption { margin-top: 8px; font-size: 12px; color: var(--fg-2); }
+
+/* ------------------------------------------------------------------ interludes ("ảnh nghỉ")
+   the breathing pages of the deck: full-bleed photo, portrait + line, or photo on the water */
+.nghi { position: relative; margin: clamp(120px, 17vh, 210px) 0 0; }
+.nghi-img { overflow: hidden; background: var(--ink); }
+.nghi-img img { width: 100%; height: 100%; object-fit: cover; }
+.nghi-n, .nghi-cap { font: 500 12px/1.5 Genos, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--fg-2); }
+.nghi-full { width: 100vw; margin-left: calc(50% - 50vw); }
+.nghi-full .nghi-img { height: min(82vh, 58vw); }
+.nghi-cap { display: flex; justify-content: space-between; gap: 24px; padding: 14px var(--P) 0; }
+.nghi-line { color: var(--mint); text-align: right; text-transform: none; letter-spacing: .06em; font-size: 14px; }
+.nghi-big { font: 300 clamp(32px, 4.2vw, 64px)/1.08 Genos, sans-serif; color: #fff; text-wrap: balance; }
+.nghi-sub { margin-top: 18px; font-size: clamp(15px, 1.25vw, 19px); line-height: 1.5; color: var(--sea); }
+.nghi-split { max-width: 1320px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(28px, 6vw, 110px); padding: 0 var(--P); }
+.nghi-split .nghi-img { order: 2; height: min(86vh, 920px); aspect-ratio: var(--ar); }
+.nghi-split .nghi-n { margin-bottom: 26px; color: var(--teal); }
+.nghi-split .nghi-big { max-width: 11ch; }
+.nghi-inset { max-width: 1320px; margin-inline: auto; padding: 0 var(--P); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.nghi-inset .nghi-img { width: min(100%, 1100px, calc(70vh * var(--ar))); aspect-ratio: var(--ar); }
+.nghi-inset .nghi-text { display: flex; flex-direction: column; align-items: center; }
+.nghi-inset .nghi-n { order: 3; margin-top: 22px; color: var(--teal); }
+.nghi-inset .nghi-big { margin-top: 30px; font-size: clamp(24px, 2.6vw, 38px); }
+.nghi-inset .nghi-sub { margin-top: 10px; }
+.apps > .nghi { margin-top: clamp(100px, 14vh, 170px); }
 
 /* ------------------------------------------------------------------ close: dithered mark */
 .close { max-width: 1320px; margin: 0 auto; padding: clamp(170px, 22vh, 280px) var(--P) 44px;
@@ -655,3 +692,11 @@ h2.cap { font-size: 14.5px; color: #fff; }
 .f-info p:last-child { color: var(--fg-2); }
 .collage { columns: 3; }
 @media (max-width: 760px) { .collage { columns: 2; } }
+
+@media (max-width: 760px) {
+  .nghi-full .nghi-img { height: 64vw; }
+  .nghi-cap { flex-direction: column; gap: 2px; }
+  .nghi-line { text-align: left; }
+  .nghi-split { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .nghi-split .nghi-img { order: 0; height: auto; width: 100%; max-height: 80vh; }
+}
