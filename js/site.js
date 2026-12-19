@@ -9,7 +9,7 @@
   /* ---------------------------------------------------------------- bar */
   var bar = $('#bar'), hero = $('.hero'), menuBtn = $('.menu-btn');
   function onScroll() {
-    var solid = window.scrollY > hero.offsetHeight - bar.offsetHeight - 8;
+    var solid = !hero || window.scrollY > hero.offsetHeight - bar.offsetHeight - 8;
     bar.classList.toggle('is-solid', solid);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -43,7 +43,7 @@
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     $$('.chapter').forEach(function (c) { io.observe(c); });
-    new IntersectionObserver(function (es) {
+    if (hero) new IntersectionObserver(function (es) {
       if (es[0].isIntersecting) navLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
     }, { rootMargin: '-40% 0px -55% 0px' }).observe(hero);
 

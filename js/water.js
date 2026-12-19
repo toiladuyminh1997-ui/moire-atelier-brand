@@ -69,6 +69,8 @@
     '  vec2 off=N.xy*.06;',
     '  vec3 c=vec3(texture(uImg,uv+off*1.22).r,texture(uImg,uv+off).g,texture(uImg,uv+off*.8).b);',
     '  c=mix(vec3(.047,.09,.106),c,uHave);',
+    // flatten the photo's deep shadows so they never read as black smears
+    '  c=mix(vec3(.15,.27,.30),c,.58);',
     '  vec3 L=normalize(vec3(-.42,.58,.70));',
     '  float lit=dot(N,L)-L.z;',                                   // 0 where the water is flat
     '  float spec=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),90.);',
@@ -77,7 +79,7 @@
     '  c*=uVeil*(1.+lit*2.2);',
     '  float crest=smoothstep(.0,.25,length(g));',
     '  c+=vec3(.78,.84,.97)*spec*1.6*uVeil+vec3(.58,.62,.86)*crest*max(lit,0.)*.22*uVeil;',
-    '  float vig=1.-.38*smoothstep(.35,.95,length((v-.5)*vec2(1.25,1.)));',
+    '  float vig=1.-.22*smoothstep(.35,.95,length((v-.5)*vec2(1.25,1.)));',
     '  o=vec4(c*vig,1.);',
     '}'
   ].join('\n');
@@ -231,7 +233,7 @@
     var y = window.scrollY || 0;
     heroH = hero ? hero.offsetHeight : vh;
     var k = Math.min(1, Math.max(0, y / Math.max(1, heroH * .9)));
-    veil = .9 + (.46 - .9) * (k * k * (3 - 2 * k));
+    veil = .9 + (.62 - .9) * (k * k * (3 - 2 * k));
     var max = Math.max(1, document.documentElement.scrollHeight - vh);
     shift = (y / max - .5) * .06;
   }
