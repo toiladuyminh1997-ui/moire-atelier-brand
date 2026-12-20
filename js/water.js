@@ -43,7 +43,7 @@
     '  float avg=(texture(uS,v+vec2(uPx.x,0.)).r+texture(uS,v-vec2(uPx.x,0.)).r+',
     '             texture(uS,v+vec2(0.,uPx.y)).r+texture(uS,v-vec2(0.,uPx.y)).r)*.25;',
     '  s.g+=(avg-s.r)*2.;',
-    '  s.g*=mix(uDamp,.9935,calmAt(v.y));',
+    '  s.g*=mix(uDamp,.9925,calmAt(v.y));',
     '  s.r+=s.g;',
     '  s.r*=.9995;',
     '  vec2 q=v/uPx;',
@@ -69,9 +69,9 @@
     // text behind this pixel (soft mask of the reading blocks, blurred by its mip chain)
     '  float txt=uMaskOn*smoothstep(.04,.6,textureLod(uMask,v,2.2).r);',
     // how much of the ripples shows: all in the head, a trace below it, almost none under text
-    '  float k=(1.-.15*calm)*(1.-.85*txt);',
+    '  float k=(1.-.4*calm)*(1.-.94*txt);',
     // below the head the rings blend into the photo: refraction stays, the light on them fades
-    '  float glow=1.-.3*calm;',
+    '  float glow=1.-.6*calm;',
     '  float hl=texture(uS,v-vec2(uPx.x,0.)).r,hr=texture(uS,v+vec2(uPx.x,0.)).r;',
     '  float hd=texture(uS,v-vec2(0.,uPx.y)).r,hu=texture(uS,v+vec2(0.,uPx.y)).r;',
     '  vec2 g=vec2(hr-hl,hu-hd)*k;',
@@ -206,7 +206,7 @@
      A small canvas (1/8 of the viewport) with a soft box behind every block of
      reading text; the shader fades the water there. Rects are measured in page
      space once per layout change and only shifted by the scroll. */
-  var MS = 8, PAD = 26;
+  var MS = 8, PAD = 40;
   var TEXT = 'main p, main li, main h2, main h3, main h4, main dt, main dd, main blockquote, main figcaption,' +
              ' main th, main td, main label, footer p, footer li, footer h2, footer h3';
   var SKIP = '.strip, .bar, .sr, [hidden], .lb, dialog';
@@ -301,23 +301,8 @@
     if (now - lastT < (inHead ? 350 : 900)) return;
     lastT = now;
     if (inHead) pulse(e.clientX, e.clientY, 8, 2.6, 4);
-    else pulse(e.clientX, e.clientY, 10, 3.2, 4);
+    else pulse(e.clientX, e.clientY, 9, 2.4, 3);
   }
-  // below the head the water also answers the pointer, sparingly: a new soft ripple only after the
-  // pointer has travelled well away from the last one and a pause has passed, never from over text
-  var TXT = 'p, li, h1, h2, h3, h4, dt, dd, blockquote, figcaption, label, input, textarea, select, table, button';
-  var srcX = -1e4, srcY = -1e4, srcT = -1e4, GAP = 220, MIN_MS = 1100;
-  window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'touch') return;
-    var t = e.target;
-    if (!t || !t.closest || t.closest(HEAD) || t.closest(TXT)) return;
-    var x = e.clientX, y = e.clientY, now = performance.now();
-    var d = Math.sqrt((x - srcX) * (x - srcX) + (y - srcY) * (y - srcY));
-    if (d < GAP || now - srcT < MIN_MS || now - lastT < 600) return;
-    srcX = x; srcY = y; srcT = now;
-    pulse(x, y, 9, 2.4, 3);
-  }, { passive: true });
-
   window.addEventListener('pointerdown', function (e) {
     lastType = e.pointerType || 'mouse';
     if (e.button === 0 && lastType !== 'touch') tryRipple(e);
