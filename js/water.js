@@ -1,10 +1,10 @@
 /* Moiré Atelier — water ground.
    The page sits on the studio's water photograph (ảnh nền sóng loang 3). A height
-   field runs on top of it, but the water only moves when it is clicked, and only
-   in the page head (the hero on the brand page, the title block on the chapter
-   pages). Below the head the surface is calm: ripples that drift down are damped
-   and shown faintly, the photo is softened, and behind every block of text the
-   water fades further so the reading stays clean.
+   field runs on top of it; the water only moves when it is clicked. In the page
+   head (the hero, or the title block of a chapter page) a click sends full rings;
+   further down a click on empty water sends a small soft ripple that blends into
+   the softened photo and dies out quickly, and behind every block of text the
+   water fades almost away so the reading stays clean.
    No WebGL2 / float targets, or reduced motion: the rippled still (ảnh 1) is used. */
 (function () {
   'use strict';
@@ -43,7 +43,7 @@
     '  float avg=(texture(uS,v+vec2(uPx.x,0.)).r+texture(uS,v-vec2(uPx.x,0.)).r+',
     '             texture(uS,v+vec2(0.,uPx.y)).r+texture(uS,v-vec2(0.,uPx.y)).r)*.25;',
     '  s.g+=(avg-s.r)*2.;',
-    '  s.g*=mix(uDamp,.968,calmAt(v.y));',
+    '  s.g*=mix(uDamp,.9915,calmAt(v.y));',
     '  s.r+=s.g;',
     '  s.r*=.9995;',
     '  vec2 q=v/uPx;',
@@ -69,7 +69,9 @@
     // text behind this pixel (soft mask of the reading blocks, blurred by its mip chain)
     '  float txt=uMaskOn*smoothstep(.04,.6,textureLod(uMask,v,2.2).r);',
     // how much of the ripples shows: all in the head, a trace below it, almost none under text
-    '  float k=(1.-.8*calm)*(1.-.9*txt);',
+    '  float k=(1.-.4*calm)*(1.-.88*txt);',
+    // below the head the rings blend into the photo: refraction stays, the light on them fades
+    '  float glow=1.-.55*calm;',
     '  float hl=texture(uS,v-vec2(uPx.x,0.)).r,hr=texture(uS,v+vec2(uPx.x,0.)).r;',
     '  float hd=texture(uS,v-vec2(0.,uPx.y)).r,hu=texture(uS,v+vec2(0.,uPx.y)).r;',
     '  vec2 g=vec2(hr-hl,hu-hd)*k;',
@@ -89,9 +91,9 @@
     '  float spec=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),90.);',
     '  float spec0=pow(normalize(L+vec3(0.,0.,1.)).z,90.);',
     '  spec=max(spec-spec0,0.);',
-    '  c*=uVeil*(1.+lit*2.2);',
+    '  c*=uVeil*(1.+lit*2.2*(1.-.45*calm));',
     '  float crest=smoothstep(.0,.25,length(g));',
-    '  c+=vec3(.78,.84,.97)*spec*1.6*uVeil+vec3(.58,.62,.86)*crest*max(lit,0.)*.22*uVeil;',
+    '  c+=(vec3(.78,.84,.97)*spec*1.6*uVeil+vec3(.58,.62,.86)*crest*max(lit,0.)*.22*uVeil)*glow;',
     '  float vig=1.-.22*smoothstep(.35,.95,length((v-.5)*vec2(1.25,1.)));',
     '  o=vec4(c*vig,1.);',
     '}'
@@ -206,7 +208,7 @@
      space once per layout change and only shifted by the scroll. */
   var MS = 8, PAD = 26;
   var TEXT = 'main p, main li, main h2, main h3, main h4, main dt, main dd, main blockquote, main figcaption,' +
-             ' main th, main td, main label, main .verse, footer p, footer li, footer h2, footer h3';
+             ' main th, main td, main label, footer p, footer li, footer h2, footer h3';
   var SKIP = '.strip, .bar, .sr, [hidden], .lb, dialog';
   var mcv = document.createElement('canvas'), mctx = mcv.getContext('2d');
   var maskTex = gl.createTexture(), maskOn = 0, rects = [], maskY = null;
@@ -285,16 +287,21 @@
     if (timers.length > 64) timers.splice(0, timers.length - 64);
   }
 
-  // only a click (or a tap) inside the head makes a ripple; links and buttons keep their own job
+  // a click (or a tap) makes a ripple: a full one in the head, a small soft one further down.
+  // Links, buttons, images and text keep their own job — clicking them never stirs the water.
   var lastT = -1e4, lastType = 'mouse';
+  var NOT = 'a, button, input, select, textarea, label, summary, [role="button"], dialog, figure, img, table,' +
+            ' p, li, h1, h2, h3, h4, dt, dd, blockquote, figcaption';
   function tryRipple(e) {
     var t = e.target;
-    if (!t || !t.closest || !t.closest(HEAD)) return;
-    if (t.closest('a, button, input, select, textarea, label, summary, [role="button"]')) return;
+    if (!t || !t.closest) return;
+    var inHead = !!t.closest(HEAD);
+    if (t.closest(NOT) && !(inHead && !t.closest('a, button, input, label'))) return;
     var now = performance.now();
-    if (now - lastT < 350) return;
+    if (now - lastT < (inHead ? 350 : 900)) return;
     lastT = now;
-    pulse(e.clientX, e.clientY, 8, 2.6, 4);
+    if (inHead) pulse(e.clientX, e.clientY, 8, 2.6, 4);
+    else pulse(e.clientX, e.clientY, 9, 2.6, 3);
   }
   window.addEventListener('pointerdown', function (e) {
     lastType = e.pointerType || 'mouse';
