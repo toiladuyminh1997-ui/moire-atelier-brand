@@ -14,7 +14,7 @@
   root.classList.add('has-water');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function still() { root.classList.add('water-still'); }
+  function still() { root.classList.add('water-still'); root.classList.add('risen'); }
   if (reduce) { still(); return; }
 
   var gl = null;
@@ -182,7 +182,22 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
     haveImg = 1;
     kick(.6);
+    if (root.classList.contains('rise') && !root.classList.contains('risen')) opening();
   };
+
+  /* ------------------------------------------------------------ page load
+     the water spreads out from the eye in a few slow waves, then the logo surfaces */
+  function opening() {
+    var eye = document.querySelector('.hero .eye-svg');
+    if (!eye || (window.scrollY || 0) > vh * .5) { root.classList.add('risen'); return; }
+    var r = eye.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var w = Math.min(r.width, vw * .8);
+    setTimeout(function () { pulse(cx, cy, 16, 3.2, 5); }, 150);
+    setTimeout(function () { pulse(cx - w * .34, cy + r.height * .12, 10, 2.0, 3); }, 750);
+    setTimeout(function () { pulse(cx + w * .36, cy - r.height * .08, 10, 2.0, 3); }, 1150);
+    setTimeout(function () { pulse(cx, cy, 12, 2.2, 3); }, 1700);
+    setTimeout(function () { root.classList.add('risen'); }, 1900);
+  }
   img.src = cv.getAttribute('data-src') || 'img/water.webp';
 
   /* ------------------------------------------------------------ text mask
@@ -246,6 +261,7 @@
 
   /* ------------------------------------------------------------ the head: the only place the water answers */
   var HEAD = '.hero, .sub-head';
+  if (!document.querySelector('.hero')) root.classList.add('risen');
   var headEl = document.querySelector(HEAD);
   var headY = 1;          // bottom edge of the head, v units (y up); 1 = head scrolled away
 

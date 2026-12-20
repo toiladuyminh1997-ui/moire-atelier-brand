@@ -88,6 +88,14 @@ html.is-intro:not(.p-ui) .hero { height: 100svh; }
 .eye-svg path { transform-box: view-box; transform-origin: 50% 50%; }
 .eye-svg .star { transform-box: fill-box; transform-origin: 50% 50%; }
 .eye-word { position: absolute; left: 19%; width: 62%; top: calc(100% + var(--W) * .11); fill: #fff; }
+/* page load: the water spreads first (water.js), then the logo surfaces through it */
+html.rise .hero .eye-svg { opacity: 0; filter: blur(16px); transform: scale(1.05);
+  transition: opacity 2.6s var(--ease-out), filter 3s var(--ease-out), transform 3.4s var(--ease-out); }
+html.rise .hero .eye-word { opacity: 0; filter: blur(10px); transform: translateY(10px);
+  transition: opacity 1.6s var(--ease-out) .9s, filter 1.8s var(--ease-out) .9s, transform 2s var(--ease-out) .9s; }
+html.rise .hero-meta { opacity: 0; transition: opacity 1.2s var(--ease-out) 1.6s; }
+html.rise.risen .hero .eye-svg, html.rise.risen .hero .eye-word { opacity: 1; filter: none; transform: none; }
+html.rise.risen .hero-meta { opacity: 1; }
 .hero-meta { position: absolute; bottom: 20px; font-size: 12.5px; line-height: 1.7; letter-spacing: .18em; color: rgba(214, 228, 225, .78); }
 .hero-l { left: var(--P); }
 .hero-r { right: var(--P); text-align: right; }

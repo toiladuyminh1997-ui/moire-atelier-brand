@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/genos-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/montserrat-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="css/site.css">
-<script>document.documentElement.classList.add('js');</script>
+<script>(function(d){d.classList.add('js');if(!/[?&]nointro/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('rise');setTimeout(function(){d.classList.add('risen');},5000);}})(document.documentElement);</script>
 </head>
 <body class="sub">
 <canvas class="water" aria-hidden="true"></canvas>
