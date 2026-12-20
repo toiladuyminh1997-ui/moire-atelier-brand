@@ -303,6 +303,21 @@
     if (inHead) pulse(e.clientX, e.clientY, 8, 2.6, 4);
     else pulse(e.clientX, e.clientY, 10, 3.2, 4);
   }
+  // below the head the water also answers the pointer, sparingly: a new soft ripple only after the
+  // pointer has travelled well away from the last one and a pause has passed, never from over text
+  var TXT = 'p, li, h1, h2, h3, h4, dt, dd, blockquote, figcaption, label, input, textarea, select, table, button';
+  var srcX = -1e4, srcY = -1e4, srcT = -1e4, GAP = 220, MIN_MS = 1100;
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var t = e.target;
+    if (!t || !t.closest || t.closest(HEAD) || t.closest(TXT)) return;
+    var x = e.clientX, y = e.clientY, now = performance.now();
+    var d = Math.sqrt((x - srcX) * (x - srcX) + (y - srcY) * (y - srcY));
+    if (d < GAP || now - srcT < MIN_MS || now - lastT < 600) return;
+    srcX = x; srcY = y; srcT = now;
+    pulse(x, y, 9, 2.4, 3);
+  }, { passive: true });
+
   window.addEventListener('pointerdown', function (e) {
     lastType = e.pointerType || 'mouse';
     if (e.button === 0 && lastType !== 'touch') tryRipple(e);
