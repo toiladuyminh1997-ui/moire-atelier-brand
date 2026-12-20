@@ -39,7 +39,7 @@ input { caret-color: var(--teal); }
 .ico { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* small type used for captions, labels and running text in the stages */
-.cap, .bar-nav, .bar-dl, .menu-btn, .hero-meta, .run, .book-cap, .reel-n, .close-meta, .app-index, .note h3, .anat-list dt {
+.cap, .bar-nav, .bar-dl, .bar-lang, .menu-btn, .hero-meta, .run, .book-cap, .reel-n, .close-meta, .app-index, .note h3, .anat-list dt {
   font-family: Genos, sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: .2em; }
 
 /* ------------------------------------------------------------------ bar */
@@ -57,6 +57,12 @@ input { caret-color: var(--teal); }
 .bar-dl { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .14em; color: #fff; text-decoration: none;
   border: 1px solid rgba(172, 210, 202, .38); border-radius: 999px; padding: 8px 14px; transition: background-color .2s, border-color .2s; white-space: nowrap; }
 .bar-dl:hover { background: var(--mint); border-color: var(--mint); color: var(--ink); }
+/* language switch: VI | EN, the current one filled */
+.bar-lang { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid rgba(172, 210, 202, .38); border-radius: 999px;
+  font-size: 12.5px; letter-spacing: .14em; text-decoration: none; white-space: nowrap; flex: none; }
+.bar-lang span { padding: 6px 9px 6px 10px; border-radius: 999px; color: rgba(214, 228, 225, .62); transition: color .2s, background-color .2s; }
+.bar-lang span.on { background: rgba(172, 210, 202, .16); color: #fff; }
+.bar-lang:hover span:not(.on) { color: #fff; background: var(--mint); color: var(--ink); }
 .menu-btn { display: none; align-items: center; gap: 8px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; font-size: 13px; letter-spacing: .14em; cursor: pointer; }
 
 /* ------------------------------------------------------------------ water ground
@@ -498,7 +504,7 @@ h2.cap { font-size: 14.5px; color: #fff; }
 @media (max-width: 1180px) {
   .bar-nav { display: none; }
   .menu-btn { display: inline-flex; }
-  .bar-dl { margin-left: auto; }
+  .bar-lang { margin-left: auto; }
   .bar.is-open { background: var(--bg); border-color: var(--line); }
   .bar.is-open .bar-nav { display: flex; position: fixed; top: var(--bar-h); left: 0; right: 0; flex-direction: column; gap: 0; margin: 0;
     background: var(--bg); padding: 8px var(--P) 28px; border-bottom: 1px solid var(--line); max-height: calc(100dvh - var(--bar-h)); overflow-y: auto; }
@@ -522,6 +528,8 @@ h2.cap { font-size: 14.5px; color: #fff; }
   .bar .wm { width: 104px; }
   .bar-sym { width: 26px; }
   .bar-dl { padding: 9px 11px; }
+  .bar-lang span.on { display: none; }
+  .bar-lang span { padding: 6px 8px; }
   .bar-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero { height: calc(100svh - var(--strip-h) - 6px); min-height: 440px; }
   .mark { --W: min(84cqw, 112cqh); top: 45%; }
@@ -783,6 +791,8 @@ body.sub main .block { padding-top: 24px; }
 .bar-nav { gap: clamp(10px, 1.15vw, 20px); font-size: 12px; letter-spacing: .1em; }
 .bar-nav a i { font-size: 10px; }
 @media (max-width: 1380px) { .bar-nav a i { display: none; } }
+.bar-nav a { white-space: nowrap; }
+@media (min-width: 1181px) and (max-width: 1320px) { .bar { gap: 16px; } .bar-nav { gap: 13px; font-size: 12px; letter-spacing: .1em; } .bar-dl { padding: 8px 12px; } }
 
 /* Moiré Expansion page */
 .exp { max-width: 1240px; margin: 0 auto; }

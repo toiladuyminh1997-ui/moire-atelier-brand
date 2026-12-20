@@ -4,7 +4,14 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var live = $('#live');
+  var EN = document.documentElement.lang === 'en';
+  var T = function (vi, en) { return EN ? en : vi; };
   function say(msg) { live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30); }
+
+  /* ---------------------------------------------------------------- language switch keeps the place on the page */
+  $$('.bar-lang').forEach(function (a) {
+    a.addEventListener('click', function () { if (location.hash) a.href = a.href.split('#')[0] + location.hash; });
+  });
 
   /* ---------------------------------------------------------------- bar */
   var bar = $('#bar'), hero = $('.hero'), menuBtn = $('.menu-btn');
@@ -74,18 +81,18 @@
   $$('.sw[data-hex]').forEach(function (b) {
     var label = $('.sw-copy', b);
     var name = ($('.sw-name', b) || {}).textContent || '';
-    b.setAttribute('aria-label', 'Chép mã ' + b.dataset.hex + ' — ' + name.trim());
+    b.setAttribute('aria-label', T('Chép mã ', 'Copy ') + b.dataset.hex + ' — ' + name.trim());
     var timer = 0;
     b.addEventListener('click', function () {
       copyText(b.dataset.hex).then(function () {
-        b.classList.add('is-copied'); label.textContent = 'Đã chép';
-        say('Đã chép ' + b.dataset.hex);
+        b.classList.add('is-copied'); label.textContent = T('Đã chép', 'Copied');
+        say(T('Đã chép ', 'Copied ') + b.dataset.hex);
       }, function () {
-        label.textContent = 'Không chép được'; b.classList.add('is-copied');
-        say('Không chép được, hãy chọn và chép mã ' + b.dataset.hex + ' thủ công');
+        label.textContent = T('Không chép được', 'Copy failed'); b.classList.add('is-copied');
+        say(T('Không chép được, hãy chọn và chép mã ' + b.dataset.hex + ' thủ công', 'Copy failed — select and copy ' + b.dataset.hex + ' by hand'));
       });
       clearTimeout(timer);
-      timer = setTimeout(function () { b.classList.remove('is-copied'); label.textContent = 'Chép'; }, 1800);
+      timer = setTimeout(function () { b.classList.remove('is-copied'); label.textContent = T('Chép', 'Copy'); }, 1800);
     });
   });
 
@@ -99,9 +106,9 @@
       out.textContent = v + '%';
       var ok = v >= 30 && v <= 60;
       verdict.classList.toggle('is-off', !ok);
-      verdict.textContent = ok ? 'Trong khoảng khuyến nghị 30–60%.'
-        : v < 30 ? 'Dưới 30%: ảnh vẫn lấn át logo.'
-        : 'Trên 60%: ảnh gần như mất — dùng nền trơn sẽ gọn hơn.';
+      verdict.textContent = ok ? T('Trong khoảng khuyến nghị 30–60%.', 'Within the recommended 30–60% range.')
+        : v < 30 ? T('Dưới 30%: ảnh vẫn lấn át logo.', 'Below 30%: the photo still overpowers the logo.')
+        : T('Trên 60%: ảnh gần như mất — dùng nền trơn sẽ gọn hơn.', 'Above 60%: the photo is almost lost — a plain ground is cleaner.');
     };
     range.addEventListener('input', update);
     update();
@@ -112,7 +119,7 @@
   if (tt) {
     var outs = $$('[data-tt]');
     tt.addEventListener('input', function () {
-      var v = tt.value.trim() || 'Hai tần số, một điểm cộng hưởng';
+      var v = tt.value.trim() || T('Hai tần số, một điểm cộng hưởng', 'Two frequencies, one point of resonance');
       outs.forEach(function (o) { o.textContent = v; });
     });
   }
