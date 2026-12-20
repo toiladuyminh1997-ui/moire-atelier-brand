@@ -61,7 +61,8 @@ input { caret-color: var(--teal); }
 
 /* ------------------------------------------------------------------ water ground
    the page sits on the studio's water photograph (ảnh nền sóng loang 3); water.js
-   runs a ripple field on it that follows the pointer (look of ảnh 1 and 2).
+   runs a ripple field on it: a click in the page head makes rings (look of ảnh 1
+   and 2); below the head the water is calm, softened and faded behind text.
    Without WebGL2 or with reduced motion the rippled still (ảnh 1) stands in. */
 .water { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
 html.water-still { background: var(--bg) url(../img/water-still.webp) center / cover fixed; }

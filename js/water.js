@@ -1,9 +1,10 @@
 /* Moiré Atelier — water ground.
    The page sits on the studio's water photograph (ảnh nền sóng loang 3). A height
-   field runs on top of it: the page opens with one ripple spreading from the eye,
-   and the pointer starts a ripple now and then (one or two areas at a time). The photo is refracted through the
-   surface with a little dispersion, so crests catch a cool silver-lavender light
-   the way they do in ảnh sóng loang 1 and 2.
+   field runs on top of it, but the water only moves when it is clicked, and only
+   in the page head (the hero on the brand page, the title block on the chapter
+   pages). Below the head the surface is calm: ripples that drift down are damped
+   and shown faintly, the photo is softened, and behind every block of text the
+   water fades further so the reading stays clean.
    No WebGL2 / float targets, or reduced motion: the rippled still (ảnh 1) is used. */
 (function () {
   'use strict';
@@ -12,7 +13,6 @@
   if (!cv) return;
   root.classList.add('has-water');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(pointer: fine)').matches;
 
   function still() { root.classList.add('water-still'); }
   if (reduce) { still(); return; }
@@ -27,18 +27,23 @@
   /* ------------------------------------------------------------ shaders */
   var VS = '#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 
-  // one step of the wave equation (R = height, G = velocity) + any queued drops
+  // where the head ends (uHead, in v units, y up): above it the water is free, below it calm
+  var CALM = 'float calmAt(float y){return 1.-smoothstep(uHead-.16,uHead+.02,y);}';
+
+  // one step of the wave equation (R = height, G = velocity) + any queued drops;
+  // below the head the water is a sponge, so rings die out instead of crossing the text
   var FS_SIM = [
     '#version 300 es',
     'precision highp float;',
-    'uniform sampler2D uS;uniform vec2 uPx;uniform vec4 uDrop[16];uniform int uN;uniform float uDamp;',
+    'uniform sampler2D uS;uniform vec2 uPx;uniform vec4 uDrop[16];uniform int uN;uniform float uDamp,uHead;',
     'in vec2 v;out vec4 o;',
+    CALM,
     'void main(){',
     '  vec4 s=texture(uS,v);',
     '  float avg=(texture(uS,v+vec2(uPx.x,0.)).r+texture(uS,v-vec2(uPx.x,0.)).r+',
     '             texture(uS,v+vec2(0.,uPx.y)).r+texture(uS,v-vec2(0.,uPx.y)).r)*.25;',
     '  s.g+=(avg-s.r)*2.;',
-    '  s.g*=uDamp;',
+    '  s.g*=mix(uDamp,.968,calmAt(v.y));',
     '  s.r+=s.g;',
     '  s.r*=.9995;',
     '  vec2 q=v/uPx;',
@@ -56,21 +61,29 @@
   var FS_DRAW = [
     '#version 300 es',
     'precision highp float;',
-    'uniform sampler2D uS,uImg;uniform vec2 uPx,uFit;uniform float uVeil,uShift,uHave;',
+    'uniform sampler2D uS,uImg,uMask;uniform vec2 uPx,uFit;uniform float uVeil,uShift,uHave,uHead,uMaskOn;',
     'in vec2 v;out vec4 o;',
+    CALM,
     'void main(){',
+    '  float calm=calmAt(v.y);',
+    // text behind this pixel (soft mask of the reading blocks, blurred by its mip chain)
+    '  float txt=uMaskOn*smoothstep(.04,.6,textureLod(uMask,v,2.2).r);',
+    // how much of the ripples shows: all in the head, a trace below it, almost none under text
+    '  float k=(1.-.8*calm)*(1.-.9*txt);',
     '  float hl=texture(uS,v-vec2(uPx.x,0.)).r,hr=texture(uS,v+vec2(uPx.x,0.)).r;',
     '  float hd=texture(uS,v-vec2(0.,uPx.y)).r,hu=texture(uS,v+vec2(0.,uPx.y)).r;',
-    '  vec2 g=vec2(hr-hl,hu-hd);',
+    '  vec2 g=vec2(hr-hl,hu-hd)*k;',
     '  vec3 N=normalize(vec3(-g*5.5,1.));',
     // cover-fit, a touch oversized so the slow scroll drift never shows an edge
     '  vec2 uv=(v-.5)*uFit/1.08+.5;',
     '  uv.y+=uShift;',
     '  vec2 off=N.xy*.06;',
-    '  vec3 c=vec3(texture(uImg,uv+off*1.22).r,texture(uImg,uv+off).g,texture(uImg,uv+off*.8).b);',
+    // the photo goes softer below the head and softest behind text
+    '  float lod=calm*2.6+txt*1.8;',
+    '  vec3 c=vec3(textureLod(uImg,uv+off*1.22,lod).r,textureLod(uImg,uv+off,lod).g,textureLod(uImg,uv+off*.8,lod).b);',
     '  c=mix(vec3(.047,.09,.106),c,uHave);',
-    // flatten the photo's deep shadows so they never read as black smears
-    '  c=mix(vec3(.15,.27,.30),c,.58);',
+    // flatten the photo's deep shadows and bright patches so they never fight the text
+    '  c=mix(vec3(.15,.27,.30),c,.58-.12*calm-.18*txt);',
     '  vec3 L=normalize(vec3(-.42,.58,.70));',
     '  float lit=dot(N,L)-L.z;',                                   // 0 where the water is flat
     '  float spec=pow(max(dot(N,normalize(L+vec3(0.,0.,1.))),0.),90.);',
@@ -104,8 +117,8 @@
 
   var SIM, DRAW, imgTex = null, haveImg = 0;
   try {
-    SIM = program(FS_SIM, ['uS', 'uPx', 'uDrop', 'uN', 'uDamp']);
-    DRAW = program(FS_DRAW, ['uS', 'uImg', 'uPx', 'uFit', 'uVeil', 'uShift', 'uHave']);
+    SIM = program(FS_SIM, ['uS', 'uPx', 'uDrop', 'uN', 'uDamp', 'uHead']);
+    DRAW = program(FS_DRAW, ['uS', 'uImg', 'uMask', 'uPx', 'uFit', 'uVeil', 'uShift', 'uHave', 'uHead', 'uMaskOn']);
   } catch (e) { still(); return; }
 
   var vao = gl.createVertexArray();
@@ -162,19 +175,79 @@
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);                 // the mip chain is the cheap blur below the head
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
     haveImg = 1;
-    kick(1.2);
-    var eye = document.querySelector('.hero .eye-svg');
-    if (eye && (window.scrollY || 0) < vh * .5) {
-      var r = eye.getBoundingClientRect();
-      setTimeout(function () { pulse(r.left + r.width / 2, r.top + r.height / 2, 9, 2.4, 4); srcT = performance.now(); }, 450);
-    }
+    kick(.6);
   };
   img.src = cv.getAttribute('data-src') || 'img/water.webp';
+
+  /* ------------------------------------------------------------ text mask
+     A small canvas (1/8 of the viewport) with a soft box behind every block of
+     reading text; the shader fades the water there. Rects are measured in page
+     space once per layout change and only shifted by the scroll. */
+  var MS = 8, PAD = 26;
+  var TEXT = 'main p, main li, main h2, main h3, main h4, main dt, main dd, main blockquote, main figcaption,' +
+             ' main th, main td, main label, main .verse, footer p, footer li, footer h2, footer h3';
+  var SKIP = '.strip, .bar, .sr, [hidden], .lb, dialog';
+  var mcv = document.createElement('canvas'), mctx = mcv.getContext('2d');
+  var maskTex = gl.createTexture(), maskOn = 0, rects = [], maskY = null;
+  gl.bindTexture(gl.TEXTURE_2D, maskTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.generateMipmap(gl.TEXTURE_2D);
+
+  function measureText() {
+    var sy = window.scrollY || 0, sx = window.scrollX || 0, out = [];
+    var els = document.querySelectorAll(TEXT);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest(SKIP)) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      out.push([r.left + sx, r.top + sy, r.width, r.height]);
+    }
+    rects = out; maskY = null;
+    maskOn = rects.length ? 1 : 0;
+  }
+
+  function paintMask() {
+    var y = window.scrollY || 0;
+    var mw = Math.max(1, Math.ceil(vw / MS)), mh = Math.max(1, Math.ceil(vh / MS));
+    if (y === maskY && mcv.width === mw && mcv.height === mh) return;
+    maskY = y;
+    if (mcv.width !== mw || mcv.height !== mh) { mcv.width = mw; mcv.height = mh; }
+    mctx.fillStyle = '#000'; mctx.fillRect(0, 0, mw, mh);
+    mctx.fillStyle = '#fff';
+    var sx = window.scrollX || 0;
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i], top = r[1] - y - PAD, h = r[3] + 2 * PAD;
+      if (top > vh || top + h < 0) continue;
+      mctx.fillRect((r[0] - sx - PAD) / MS, top / MS, (r[2] + 2 * PAD) / MS, h / MS);
+    }
+    gl.bindTexture(gl.TEXTURE_2D, maskTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, mcv);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  var remeasureT = 0;
+  function remeasure() {
+    clearTimeout(remeasureT);
+    remeasureT = setTimeout(function () { measureText(); readScroll(); redraw(); }, 120);
+  }
+
+  /* ------------------------------------------------------------ the head: the only place the water answers */
+  var HEAD = '.hero, .sub-head';
+  var headEl = document.querySelector(HEAD);
+  var headY = 1;          // bottom edge of the head, v units (y up); 1 = head scrolled away
 
   /* ------------------------------------------------------------ drops */
   var queue = [];
@@ -196,47 +269,41 @@
     if (timers.length > 64) timers.splice(0, timers.length - 64);
   }
 
-  // only one or two spreading rings at a time: a new source needs the pointer to
-  // travel well away from the last one, and a pause since it
-  var lastX = null, lastY = null, srcX = -1e4, srcY = -1e4, srcT = -1e4;
-  var GAP = 280, MIN_MS = 1500;
-  function onMove(e) {
-    if (e.pointerType === 'touch' && !e.isPrimary) return;
-    var x = e.clientX, y = e.clientY, now = performance.now();
-    lastX = x; lastY = y;
-    var d = Math.sqrt((x - srcX) * (x - srcX) + (y - srcY) * (y - srcY));
-    if (d < GAP || now - srcT < MIN_MS) return;
-    pulse(x, y, 8, 1.6, 3);
-    srcX = x; srcY = y; srcT = now;
-  }
-  window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('pointerdown', function (e) {
+  // only a click (or a tap) inside the head makes a ripple; links and buttons keep their own job
+  var lastT = -1e4, lastType = 'mouse';
+  function tryRipple(e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest(HEAD)) return;
+    if (t.closest('a, button, input, select, textarea, label, summary, [role="button"]')) return;
     var now = performance.now();
-    if (now - srcT < 700) return;
+    if (now - lastT < 350) return;
+    lastT = now;
     pulse(e.clientX, e.clientY, 8, 2.6, 4);
-    srcX = e.clientX; srcY = e.clientY; srcT = now;
+  }
+  window.addEventListener('pointerdown', function (e) {
+    lastType = e.pointerType || 'mouse';
+    if (e.button === 0 && lastType !== 'touch') tryRipple(e);
+  }, { passive: true });
+  // on a touch screen a press may be the start of a scroll: wait for the tap itself
+  window.addEventListener('click', function (e) {
+    if (lastType === 'touch') tryRipple(e);
   }, { passive: true });
 
-  // touch screens have no hover: let a slow rain keep the surface alive
-  var rainAt = 0;
-  function rain(now) {
-    if (finePointer || now < rainAt) return;
-    rainAt = now + 7000 + Math.random() * 4000;
-    pulse(vw * (.15 + Math.random() * .7), vh * (.15 + Math.random() * .7), 8, 1.6, 3);
-  }
-
   /* ------------------------------------------------------------ veil by scroll
-     the hero shows the water clearly; under the reading chapters it sinks deeper */
+     the head shows the water clearly; under the reading chapters it sinks deeper */
   var veil = .9, shift = 0, heroH = vh;
-  var hero = document.querySelector('.hero');
   function readScroll() {
     var y = window.scrollY || 0;
-    heroH = hero ? hero.offsetHeight : vh;
+    heroH = headEl ? headEl.offsetHeight : vh;
     var k = Math.min(1, Math.max(0, y / Math.max(1, heroH * .9)));
     veil = .9 + (.62 - .9) * (k * k * (3 - 2 * k));
     var max = Math.max(1, document.documentElement.scrollHeight - vh);
     shift = (y / max - .5) * .06;
+    var bottom = headEl ? headEl.getBoundingClientRect().bottom : 0;
+    headY = 1 - Math.min(vh, Math.max(0, bottom)) / vh;
+    if (bottom <= 0) headY = 1.2;    // head gone: the whole screen is calm
   }
+  measureText();
   readScroll();
 
   /* ------------------------------------------------------------ loop */
@@ -257,6 +324,7 @@
     gl.uniform1i(SIM.u.uS, 0);
     gl.uniform2f(SIM.u.uPx, 1 / sw, 1 / sh2);
     gl.uniform1f(SIM.u.uDamp, .9945);
+    gl.uniform1f(SIM.u.uHead, headY);
     var n = withDrops ? queue.length : 0;
     for (var i = 0; i < n; i++) { dropArr.set(queue[i], i * 4); }
     gl.uniform4fv(SIM.u.uDrop, dropArr);
@@ -267,6 +335,7 @@
   }
 
   function draw() {
+    paintMask();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.useProgram(DRAW.p);
@@ -276,23 +345,27 @@
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
     gl.uniform1i(DRAW.u.uImg, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, maskTex);
+    gl.uniform1i(DRAW.u.uMask, 2);
     gl.uniform2f(DRAW.u.uPx, 1 / sw, 1 / sh2);
     var a = vw / vh, b = imgW / imgH;
     gl.uniform2f(DRAW.u.uFit, a > b ? 1 : a / b, a > b ? b / a : 1);
     gl.uniform1f(DRAW.u.uVeil, veil);
     gl.uniform1f(DRAW.u.uShift, shift);
     gl.uniform1f(DRAW.u.uHave, haveImg);
+    gl.uniform1f(DRAW.u.uHead, headY);
+    gl.uniform1f(DRAW.u.uMaskOn, maskOn);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   function frame(now) {
     raf = 0;
-    rain(now);
     simStep(true);
     simStep(false);
     simStep(false);
     draw();
-    if ((now < liveUntil || !finePointer) && !document.hidden) {
+    if (now < liveUntil && !document.hidden) {
       raf = requestAnimationFrame(frame);
     } else {
       running = false;
@@ -309,8 +382,11 @@
   window.addEventListener('scroll', function () { readScroll(); redraw(); }, { passive: true });
   window.addEventListener('resize', function () {
     try { resize(); } catch (e) { still(); return; }
-    readScroll(); redraw();
+    readScroll(); remeasure(); redraw();
   });
+  window.addEventListener('load', remeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  if (window.ResizeObserver) new ResizeObserver(remeasure).observe(document.body);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(1); });
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); running = false; still(); });
 
