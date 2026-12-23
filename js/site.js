@@ -13,6 +13,24 @@
     a.addEventListener('click', function () { if (location.hash) a.href = a.href.split('#')[0] + location.hash; });
   });
 
+  /* ---------------------------------------------------------------- launch countdown (locked chapters) */
+  $$('[data-launch]').forEach(function (box) {
+    var end = new Date(box.getAttribute('data-launch')).getTime(), timer;
+    var u = {}; $$('[data-u]', box).forEach(function (b) { u[b.getAttribute('data-u')] = b; });
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var day = $('.soon-date time');
+    if (EN && day) day.textContent = new Date(end).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
+    function tick() {
+      var s = Math.floor((end - Date.now()) / 1000);
+      if (s <= 0) { clearInterval(timer); box.hidden = true; $('.soon-done').hidden = false; return; }
+      u.d.textContent = pad(Math.floor(s / 86400));
+      u.h.textContent = pad(Math.floor(s % 86400 / 3600));
+      u.m.textContent = pad(Math.floor(s % 3600 / 60));
+      u.s.textContent = pad(s % 60);
+    }
+    timer = setInterval(tick, 1000); tick();
+  });
+
   /* ---------------------------------------------------------------- bar */
   var bar = $('#bar'), hero = $('.hero'), menuBtn = $('.menu-btn');
   function onScroll() {
