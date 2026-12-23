@@ -470,7 +470,7 @@ h2.cap { font-size: 14.5px; color: #fff; }
 
 /* ------------------------------------------------------------------ close: dithered mark */
 .close { max-width: 1320px; margin: 0 auto; padding: clamp(90px, 12vh, 150px) var(--P) 44px;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 700px) minmax(0, 1fr); grid-template-areas: "cap cap cap" "l dither r" "line line line" "meta meta meta";
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 700px) minmax(0, 1fr); grid-template-areas: "cap cap cap" ". dither ." "r r r" "line line line" "meta meta meta";
   align-items: center; column-gap: clamp(24px, 4vw, 64px); }
 .close > .cap { grid-area: cap; margin-bottom: 40px; }
 .dither { grid-area: dither; width: 100%; height: auto; image-rendering: pixelated; opacity: .6; }
@@ -478,8 +478,8 @@ h2.cap { font-size: 14.5px; color: #fff; }
 .close .side p + p { margin-top: 10px; }
 .close .side a { color: var(--mint); text-underline-offset: 3px; text-decoration-color: var(--slate); }
 .close .side a:hover { color: #fff; }
-.close .side-l { grid-area: l; }
-.close .side-r { grid-area: r; }
+
+.close .side-r { grid-area: r; justify-self: center; max-width: none; text-align: center; margin-top: 36px; }
 .todo { display: flex; flex-wrap: wrap; gap: 6px; }
 .todo span { border: 1px dashed var(--sea); border-radius: 3px; padding: 3px 9px; color: var(--sea); font-size: 12.5px; }
 .close-line { grid-area: line; justify-self: center; margin-top: 44px; }
@@ -609,9 +609,9 @@ h2.cap { font-size: 14.5px; color: #fff; }
   .collage { columns: 2; }
 
   .strip-reel img { height: 46vw; }
-  .close { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cap" "dither" "l" "r" "line" "meta"; row-gap: 30px; text-align: left; }
+  .close { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cap" "dither" "r" "line" "meta"; row-gap: 30px; text-align: left; }
   .close-line { justify-self: start; }
-  .close .side-l, .close .side-r { justify-self: start; max-width: none; }
+  .close .side-r { justify-self: start; text-align: left; margin-top: 0; }
   .close-line .spec, .manifest-en .spec { height: auto; width: min(100%, 520px); }
   .close-meta { text-align: left; line-height: 2; }
   .lb-fig { inset: 64px 12px 72px; }
