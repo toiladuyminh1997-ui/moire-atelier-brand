@@ -501,7 +501,7 @@ h2.cap { font-size: 14.5px; color: #fff; }
 .lb-close { right: 20px; top: 16px; }
 
 /* ------------------------------------------------------------------ responsive */
-@media (max-width: 1180px) {
+@media (max-width: 1339px) {
   .bar-nav { display: none; }
   .menu-btn { display: inline-flex; }
   .bar-lang { margin-left: auto; }
@@ -787,12 +787,16 @@ body.sub main h2.cap { position: absolute !important; width: 1px; height: 1px; o
 body.sub main h2.cap + .cap-sub { display: none; }
 body.sub main .block { padding-top: 24px; }
 
-/* 8-item nav: tighter type so it still fits beside the download button */
+/* 8-item nav (long chapter names): full from 1700, no numbers below, icon-only download below 1440, menu button below 1340.
+   Tighter type so it still fits beside the download button */
 .bar-nav { gap: clamp(10px, 1.15vw, 20px); font-size: 12px; letter-spacing: .1em; }
 .bar-nav a i { font-size: 10px; }
-@media (max-width: 1380px) { .bar-nav a i { display: none; } }
+@media (min-width: 1340px) and (max-width: 1699px) { .bar-nav a i { display: none; } }
 .bar-nav a { white-space: nowrap; }
-@media (min-width: 1181px) and (max-width: 1320px) { .bar { gap: 16px; } .bar-nav { gap: 13px; font-size: 12px; letter-spacing: .1em; } .bar-dl { padding: 8px 12px; } }
+@media (min-width: 1340px) and (max-width: 1699px) { .bar { gap: 16px; } .bar-nav { gap: 13px; letter-spacing: .05em; } }
+@media (min-width: 1340px) and (max-width: 1439px) { .bar-dl { padding: 9px 11px; } .bar-dl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 760px) { .menu-btn { padding: 8px 10px; gap: 6px; letter-spacing: .06em; } }
+@media (max-width: 380px) { .bar { gap: 6px; } .bar .wm { width: 82px; } }
 
 /* Moiré Expansion page */
 .exp { max-width: 1240px; margin: 0 auto; }
